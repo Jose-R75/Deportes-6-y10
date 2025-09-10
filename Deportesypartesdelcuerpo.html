@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Misión: Vocabulario Deportivo</title>
+    <style>
+        /* --- FUENTES GLOBALES --- */
+        @import url('https://fonts.googleapis.com/css2?family=VT323&family=Consolas&display=swap');
+
+        :root {
+            --bg-dark: #0d1117;
+            --container-bg-l1: #1c2a41;
+            --container-bg-l2: #1A2238;
+            --glow-cyan: #00e5ff;
+            --glow-green: #39ff14;
+            --glow-red: #ff3131;
+            --glow-yellow: #f7ff00;
+            --text-cyan: #79c0ff;
+            --text-light: #e6edf3;
+            --font-vt323: 'VT323', monospace;
+            --font-consolas: 'Consolas', 'Courier New', monospace;
+        }
+
+        body {
+            background-color: var(--bg-dark); color: var(--text-light); margin: 0;
+            text-align: center; overflow-x: hidden;
+            background-image:
+                radial-gradient(white, rgba(255,255,255,.2) 2px, transparent 40px),
+                radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 30px),
+                radial-gradient(white, rgba(255,255,255,.1) 2px, transparent 40px),
+                radial-gradient(rgba(255,255,255,.4), rgba(255,255,255,.1) 2px, transparent 30px);
+            background-size: 550px 550px, 350px 350px, 250px 250px, 150px 150px;
+            background-position: 0 0, 40px 60px, 130px 270px, 70px 100px;
+            animation: move-stars 200s linear infinite;
+        }
+
+        @keyframes move-stars {
+            from {background-position: 0 0, 40px 60px, 130px 270px, 70px 100px;}
+            to {background-position: -10000px 5000px, -10000px 5000px, -10000px 5000px, -10000px 5000px;}
+        }
+
+        .screen { display: none; flex-direction: column; justify-content: center; align-items: center; width: 100%; min-height: 100vh; padding: 20px; box-sizing: border-box; }
+        .screen.active { display: flex; }
+
+        .game-button { font-family: var(--font-vt323); font-size: 1.3em; padding: 10px 20px; background-color: var(--container-bg-l1); border: 2px solid var(--text-cyan); color: var(--text-cyan); border-radius: 5px; cursor: pointer; transition: all 0.2s; }
+        .game-button:hover:not(:disabled) { background-color: var(--text-cyan); color: var(--container-bg-l1); }
+        .game-button:disabled { border-color: #444; color: #666; cursor: not-allowed; text-shadow: none; }
+        
+        .next-level-button { border-color: var(--glow-green); color: var(--glow-green); text-shadow: 0 0 5px var(--glow-green); }
+        .next-level-button:hover:not(:disabled) { background-color: var(--glow-green); color: var(--container-bg-l1); box-shadow: 0 0 10px var(--glow-green); }
+
+        .progress-bar-container { width: 100%; height: 10px; background-color: #000; border: 1px solid var(--text-cyan); border-radius: 5px; margin-top: 20px; }
+        .progress-bar-fill { width: 0%; height: 100%; background-color: var(--glow-green); border-radius: 4px; box-shadow: 0 0 8px var(--glow-green); transition: width 0.5s ease-in-out; }
+        
+        .controls { display: flex; justify-content: space-between; align-items: center; gap: 20px; width: 100%; margin-top: 20px; }
+        .game-container { width: 90%; max-width: 800px; background-color: var(--container-bg-l1); border: 2px solid var(--glow-cyan); border-radius: 20px; padding: 25px; box-shadow: 0 0 15px var(--glow-cyan), 0 0 25px var(--glow-cyan) inset; background-image: repeating-linear-gradient(0deg, rgba(0,0,0,0.1), rgba(0,0,0,0.1) 1px, transparent 1px, transparent 2px); background-size: 100% 2px; }
+        .game-container h2 { font-family: var(--font-vt323); font-size: 2.5em; color: var(--glow-cyan); text-shadow: 0 0 5px var(--glow-cyan), 0 0 10px var(--glow-cyan); margin: 0 0 10px; }
+        .game-container p { font-family: var(--font-vt323); font-size: 1.4em; color: var(--text-cyan); margin-bottom: 25px; }
+
+        /* --- PANTALLA DE INICIO --- */
+        #screen-start .container { padding: 50px 30px; background: #21293d; border: 1px solid #445; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), inset 0 0 15px rgba(0,0,0,0.3); }
+        #screen-start h1 { font-size: 3.5em; color: var(--glow-yellow); text-shadow: 0 0 5px var(--glow-yellow), 0 0 10px var(--glow-yellow), 0 0 15px #ffc400; margin: 0 0 40px 0; }
+        #start-mission-btn { font-size: 1.8em; padding: 15px 30px; border: 1px solid #678; background-color: #3a4a69; color: #cde; border-radius: 10px; }
+        #start-mission-btn:hover { background-color: #4b5f82; color: white; border-color: #89a; box-shadow: 0 0 10px rgba(150, 180, 210, 0.5); }
+
+        /* --- NIVEL 1 --- */
+        .matching-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 15px; }
+        .card { height: 60px; display: flex; justify-content: center; align-items: center; font-family: var(--font-vt323); font-size: 1.5em; font-weight: bold; color: black; border-radius: 8px; cursor: pointer; user-select: none; transition: transform 0.2s, box-shadow 0.2s, opacity 0.4s; }
+        .card:hover { transform: scale(1.05); }
+        .card.selected { box-shadow: 0 0 10px 3px white, 0 0 20px 3px var(--glow-cyan); transform: scale(1.08); }
+        .card.matched { opacity: 0; pointer-events: none; transform: scale(0.8); }
+
+        /* --- NIVEL 2 --- */
+        #screen-level2 .game-container { font-family: var(--font-consolas); background-color: var(--container-bg-l2); max-width: 900px; }
+        #screen-level2 p { font-size: 1.1em; max-width: 600px; margin: 0 auto 25px auto; }
+        .tabs { display: flex; justify-content: center; margin-bottom: 30px; gap: 15px; flex-wrap: wrap; }
+        .tab-button { background-color: transparent; color: var(--glow-cyan); border: 2px solid var(--glow-cyan); box-shadow: 0 0 8px var(--glow-cyan); padding: 10px 20px; font-size: 1em; font-family: var(--font-consolas); font-weight: bold; border-radius: 5px; cursor: pointer; transition: all 0.3s ease; }
+        .tab-button.active { color: var(--glow-green); border-color: var(--glow-green); box-shadow: 0 0 12px var(--glow-green); }
+        .matching-grid-l2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 15px; }
+        .card-l2 { --matched-color: var(--glow-green); background-color: rgba(13, 27, 42, 0.5); border: 2px solid var(--glow-cyan); box-shadow: 0 0 8px var(--glow-cyan); border-radius: 8px; height: 70px; display: flex; justify-content: center; align-items: center; font-size: 1.2em; cursor: pointer; transition: all 0.2s ease-in-out; }
+        .card-l2 .emoji { font-size: 2em; }
+        .card-l2.selected { transform: scale(1.05); color: var(--glow-yellow); border-color: var(--glow-yellow); box-shadow: 0 0 15px var(--glow-yellow); }
+        .card-l2.matched { pointer-events: none; background-color: color-mix(in srgb, var(--matched-color) 20%, transparent); color: var(--text-light); border-color: var(--matched-color); box-shadow: 0 0 15px var(--matched-color); }
+        .card-l2.wrong { animation: shake 0.5s; border-color: var(--glow-red); box-shadow: 0 0 15px var(--glow-red); }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+        
+        /* --- NIVEL 3 --- */
+        #pattern-analysis-container { display: flex; flex-direction: column; gap: 20px; width: 100%; max-width: 650px; margin-bottom: 20px; font-family: var(--font-consolas); }
+        .pattern-row { display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: center; gap: 15px; font-size: 1.5em; }
+        .pattern-row .student-name { text-align: right; }
+        .pattern-row .equation { text-align: center; white-space: nowrap; }
+        .pattern-select { background-color: #0d1117; color: var(--text-cyan); border: 2px solid var(--glow-cyan); border-radius: 5px; padding: 8px; font-family: var(--font-consolas); font-size: 0.9em; width: 100%; }
+        .pattern-select:focus { outline: none; box-shadow: 0 0 10px var(--glow-cyan); }
+        .pattern-select.correct { border-color: var(--glow-green); box-shadow: 0 0 10px var(--glow-green); }
+        .pattern-select.incorrect { border-color: var(--glow-red); box-shadow: 0 0 10px var(--glow-red); }
+
+        /* --- NIVEL 4 --- */
+        #simulation-container { display: flex; flex-direction: column; gap: 25px; width: 100%; max-width: 700px; margin-bottom: 25px; font-family: var(--font-consolas); font-size: 1.1em; }
+        .simulation-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; line-height: 1.8; }
+        .simulation-input { background: transparent; border: none; border-bottom: 2px solid var(--glow-cyan); color: var(--text-light); font-family: var(--font-consolas); font-size: 1em; width: 100px; text-align: center; }
+        .simulation-input:focus { outline: none; background-color: rgba(0, 229, 255, 0.1); }
+        .simulation-input.correct { border-color: var(--glow-green); }
+        .simulation-input.incorrect { border-color: var(--glow-red); }
+        .emoji-clue { font-size: 1.5em; vertical-align: middle; }
+
+        /* --- GUÍA DE ESTUDIO (PANTALLA FINAL) --- */
+        #screen-study-guide .container { border: 1px solid var(--glow-yellow); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), 0 0 25px var(--glow-yellow); max-width: 900px; }
+        #screen-study-guide h1 { color: var(--glow-yellow); text-shadow: 0 0 5px var(--glow-yellow), 0 0 15px var(--glow-yellow); font-size: 2.8em; }
+        #screen-study-guide p { font-size: 1.2em; }
+        .guide-sections-container { display: flex; flex-wrap: wrap; justify-content: space-around; gap: 20px; width: 100%; text-align: left; }
+        .guide-section { background-color: var(--container-bg-l2); padding: 15px; border-radius: 10px; border: 1px solid var(--text-cyan); flex-basis: 45%; min-width: 280px; }
+        .guide-section h3 { font-family: var(--font-vt323); color: var(--glow-cyan); font-size: 1.8em; margin: 0 0 15px 0; border-bottom: 1px solid var(--text-cyan); padding-bottom: 5px; }
+        .guide-list { list-style: none; padding: 0; margin: 0; font-family: var(--font-consolas); font-size: 1.1em; }
+        .guide-list li { display: flex; align-items: center; margin-bottom: 10px; }
+        .guide-emoji { font-size: 1.5em; margin-right: 15px; min-width: 30px; text-align: center; }
+    </style>
+</head>
+<body>
+
+    <div id="screen-start" class="screen active"><div class="game-container container"><h1>MISIÓN: VOCABULARIO DEPORTIVO</h1><button id="start-mission-btn">Iniciar Misión</button></div></div>
+
+    <div id="screen-level1" class="screen"><div class="game-container"><h2>NIVEL 1: SINCRONIZACIÓN DE DATOS</h2><p>Relaciona cada emoji con su deporte.</p><div id="level1-grid" class="matching-grid"></div><div class="controls"><button id="restart-btn-l1" class="game-button">REINICIAR</button><button id="next-level-btn-l1" class="game-button next-level-button" disabled>NIVEL 2 >></button></div><div class="progress-bar-container"><div id="progress-bar-l1" class="progress-bar-fill"></div></div></div></div>
+
+    <div id="screen-level2" class="screen"><div class="game-container"><h2>NIVEL 2: DECODIFICADOR</h2><p>Empareja cada emoji con su palabra. ¡Completa las 3 categorías!</p><div class="tabs"><button class="tab-button" onclick="switchTab('Cuerpo', this)">CUERPO</button><button class="tab-button" onclick="switchTab('Caracteristicas', this)">CARACTERÍSTICAS</button><button class="tab-button" onclick="switchTab('Equipamiento', this)">EQUIPAMIENTO</button></div><div id="Cuerpo" class="tab-content"><div id="cuerpo-grid" class="matching-grid-l2"></div></div><div id="Caracteristicas" class="tab-content"><div id="caracteristicas-grid" class="matching-grid-l2"></div></div><div id="Equipamiento" class="tab-content"><div id="equipamiento-grid" class="matching-grid-l2"></div></div><div class="controls"><div id="l2-completion-status" style="font-family: var(--font-consolas); color: var(--text-cyan);">Completado: 0 de 3</div><button id="next-level-btn-l2" class="game-button next-level-button" disabled>NIVEL 3 >></button></div><div class="progress-bar-container"><div id="progress-bar-l2" class="progress-bar-fill"></div></div></div></div>
+
+    <div id="screen-level3" class="screen"><div class="game-container"><h2>NIVEL 3: ANÁLISIS DE PATRONES</h2><p>¡Usa el código que aprendiste! Selecciona el deporte correcto.</p><div id="pattern-analysis-container"></div><div class="controls" style="justify-content: center;"><button id="verify-patterns-btn" class="game-button">VERIFICAR PATRONES</button><button id="next-level-btn-l3" class="game-button next-level-button" style="display: none;">NIVEL 4 >></button></div><div class="progress-bar-container"><div id="progress-bar-l3" class="progress-bar-fill"></div></div></div></div>
+
+    <div id="screen-level4" class="screen"><div class="game-container"><h2>NIVEL 4: SIMULACIÓN DE CAMPO</h2><p>Rellena los huecos con la palabra correcta. ¡Usa el emoji como pista!</p><div id="simulation-container"></div><div class="controls" style="justify-content: center;"><button id="verify-simulation-btn" class="game-button">VERIFICAR SIMULACIÓN</button><button id="complete-mission-btn" class="game-button next-level-button" style="display: none;">FINALIZAR MISIÓN</button></div><div class="progress-bar-container"><div id="progress-bar-l4" class="progress-bar-fill"></div></div></div></div>
+
+    <div id="screen-study-guide" class="screen">
+        <div class="game-container container">
+            <h1>¡MISIÓN CUMPLIDA! - GUÍA DE ESTUDIO</h1>
+            <p>¡Felicidades, agente! Has completado el entrenamiento. Aquí tienes tu guía de referencia.</p>
+            <div class="guide-sections-container">
+                <div class="guide-section">
+                    <h3>Deportes (Nivel 1)</h3>
+                    <ul id="guide-sports" class="guide-list"></ul>
+                </div>
+                <div class="guide-section">
+                    <h3>Vocabulario: Cuerpo (Nivel 2)</h3>
+                    <ul id="guide-body" class="guide-list"></ul>
+                </div>
+                <div class="guide-section">
+                    <h3>Vocabulario: Características (Nivel 2)</h3>
+                    <ul id="guide-features" class="guide-list"></ul>
+                </div>
+                <div class="guide-section">
+                    <h3>Vocabulario: Equipamiento (Nivel 2)</h3>
+                    <ul id="guide-equipment" class="guide-list"></ul>
+                </div>
+            </div>
+            <div class="controls" style="justify-content: center; margin-top: 30px;">
+                <button id="restart-mission-final-btn" class="game-button">REINICIAR MISIÓN</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- LÓGICA GLOBAL DE NAVEGACIÓN ---
+        const screens = document.querySelectorAll('.screen');
+        document.getElementById('start-mission-btn').addEventListener('click', () => { showScreen('screen-level1'); initLevel1(); });
+        document.getElementById('next-level-btn-l1').addEventListener('click', () => { showScreen('screen-level2'); const firstTabButton = document.querySelector('.tab-button'); switchTab(firstTabButton.getAttribute('onclick').match(/'([^']+)'/)[1], firstTabButton); });
+        document.getElementById('next-level-btn-l2').addEventListener('click', () => { showScreen('screen-level3'); initLevel3(); });
+        document.getElementById('next-level-btn-l3').addEventListener('click', () => { showScreen('screen-level4'); initLevel4(); });
+        document.getElementById('complete-mission-btn').addEventListener('click', () => { showScreen('screen-study-guide'); buildStudyGuide(); });
+        document.getElementById('restart-mission-final-btn').addEventListener('click', () => showScreen('screen-start'));
+
+        function showScreen(screenId) {
+            screens.forEach(screen => screen.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        // --- DATOS GLOBALES ---
+        const level1Data = [ { id: 1, name: 'Fútbol', emoji: '⚽' }, { id: 2, name: 'Baloncesto', emoji: '🏀' }, { id: 3, name: 'Tenis', emoji: '🎾' }, { id: 4, name: 'Natación', emoji: '🏊' }, { id: 5, name: 'Ciclismo', emoji: '🚴' }, { id: 6, name: 'Boxeo', emoji: '🥊' }, { id: 7, name: 'Bádminton', emoji: '🏸' }, { id: 8, name: 'Béisbol', emoji: '⚾' } ];
+        const level2Data = { Cuerpo: [ { word: 'cuerpo', emoji: '🧍' }, { word: 'mente', emoji: '🧠' }, { word: 'brazos', emoji: '💪' }, { word: 'piernas', emoji: '🦵' }, { word: 'corazón', emoji: '❤️' }, { word: 'sangre', emoji: '🩸' }, { word: 'pulmones', emoji: '🫁' }, { word: 'nervios', emoji: '⚡️' }, { word: 'articulaciones', emoji: '🔗' }, { word: 'respiración', emoji: '😮‍💨' } ], Caracteristicas: [ { word: 'rápido', emoji: '💨' }, { word: 'de equipo', emoji: '🤝' }, { word: 'intenso', emoji: '🔥' }, { word: 'inteligente', emoji: '🤔' }, { word: 'preciso', emoji: '🎯' }, { word: 'resistente', emoji: '🔋' } ], Equipamiento: [ { word: 'guantes', emoji: '🥊' }, { word: 'bate', emoji: '🏏' }, { word: 'raqueta', emoji: '🏸' }, { word: 'agua', emoji: '🌊' }, { word: 'zapatillas', emoji: '👟' }, { word: 'uniforme', emoji: '🎽' } ] };
+
+        // --- LÓGICA DEL NIVEL 1 ---
+        const gridL1 = document.getElementById('level1-grid'), restartBtnL1 = document.getElementById('restart-btn-l1'), progressBarL1 = document.getElementById('progress-bar-l1'), nextLevel1Btn = document.getElementById('next-level-btn-l1');
+        let firstSelectionL1 = null, lockBoardL1 = false, matchedPairsL1 = 0;
+        const totalPairsL1 = level1Data.length, level1Colors = ['#a0c4ff', '#caffbf', '#fdffb6', '#ffadad', '#ffd6a5', '#bdb2ff', '#ffc6ff', '#9bf6ff'];
+        function initLevel1() { gridL1.innerHTML = ''; firstSelectionL1 = null; lockBoardL1 = false; matchedPairsL1 = 0; updateProgressBar(progressBarL1, matchedPairsL1, totalPairsL1); nextLevel1Btn.disabled = true; const items = [...level1Data.map((i, idx) => ({...i, type: 'name', color: level1Colors[idx]})) , ...level1Data.map((i, idx) => ({...i, type: 'emoji', color: level1Colors[idx]}))].sort(() => 0.5 - Math.random()); items.forEach(item => gridL1.appendChild(createCardL1(item))); }
+        function createCardL1(item) { const card = document.createElement('div'); card.className = 'card'; card.dataset.pairId = item.id; card.dataset.type = item.type; card.style.backgroundColor = item.color; if (item.type === 'name') { card.textContent = item.name; } else { card.textContent = item.emoji; card.style.fontSize = '2.2em'; } card.addEventListener('click', handleCardClickL1); return card; }
+        function handleCardClickL1(e) { const clickedCard = e.currentTarget; if (lockBoardL1 || clickedCard === firstSelectionL1 || clickedCard.classList.contains('matched')) return; clickedCard.classList.add('selected'); if (!firstSelectionL1) { firstSelectionL1 = clickedCard; return; } lockBoardL1 = true; if (firstSelectionL1.dataset.pairId === clickedCard.dataset.pairId && firstSelectionL1.dataset.type !== clickedCard.dataset.type) { setTimeout(() => { firstSelectionL1.classList.add('matched'); clickedCard.classList.add('matched'); matchedPairsL1++; updateProgressBar(progressBarL1, matchedPairsL1, totalPairsL1); firstSelectionL1 = null; lockBoardL1 = false; if (matchedPairsL1 === totalPairsL1) nextLevel1Btn.disabled = false; }, 400); } else { setTimeout(() => { firstSelectionL1.classList.remove('selected'); clickedCard.classList.remove('selected'); firstSelectionL1 = null; lockBoardL1 = false; }, 800); } }
+        restartBtnL1.addEventListener('click', initLevel1);
+
+        // --- LÓGICA DEL NIVEL 2 ---
+        const level2Colors = { Cuerpo: ['#F4A261', '#E76F51', '#2A9D8F', '#264653', '#E63946', '#A8DADC', '#457B9D', '#F1FAEE', '#8D99AE', '#BDE0FE'], Caracteristicas: ['#CAF0F8', '#90E0EF', '#FFB703', '#FB8500', '#0081A7', '#00AFB9'], Equipamiento: ['#D90429', '#EF233C', '#8D99AE', '#2B2D42', '#00F5D4', '#00B2CA'] };
+        let selectedCardL2 = null, lockBoardL2 = false, matchedPairsL2 = 0, totalPairsL2 = 0, currentTabNameL2 = '';
+        let level2Completion = { Cuerpo: false, Caracteristicas: false, Equipamiento: false };
+        const progressBarL2 = document.getElementById('progress-bar-l2'), completionStatusL2 = document.getElementById('l2-completion-status'), nextLevel2Btn = document.getElementById('next-level-btn-l2');
+        function initLevel2(tabName) { const grid = document.getElementById(tabName.toLowerCase() + '-grid'); if (!grid) return; const data = level2Data[tabName]; totalPairsL2 = data.length; matchedPairsL2 = level2Completion[tabName] ? totalPairsL2 : 0; selectedCardL2 = null; lockBoardL2 = false; grid.innerHTML = ''; updateProgressBar(progressBarL2, matchedPairsL2, totalPairsL2); const items = [...data.map((p, i) => ({...p, type: 'word', color: level2Colors[tabName][i]})) , ...data.map((p, i) => ({...p, type: 'emoji', color: level2Colors[tabName][i]}))].sort(() => 0.5 - Math.random()); items.forEach(item => { const card = createCardL2(item); if (level2Completion[tabName]) { card.classList.add('matched'); card.style.setProperty('--matched-color', item.color); } grid.appendChild(card); }); }
+        function createCardL2(item) { const card = document.createElement('div'); card.className = 'card-l2'; card.dataset.value = item.word; card.dataset.type = item.type; card.style.setProperty('--matched-color', item.color); if (item.type === 'emoji') { card.innerHTML = `<span class="emoji">${item.emoji}</span>`; } else { card.textContent = item.word; } card.addEventListener('click', () => handleCardClickL2(card)); return card; }
+        function handleCardClickL2(clickedCard) { if (lockBoardL2 || clickedCard.classList.contains('matched') || clickedCard === selectedCardL2) return; clickedCard.classList.add('selected'); if (!selectedCardL2) { selectedCardL2 = clickedCard; return; } lockBoardL2 = true; if (selectedCardL2.dataset.value === clickedCard.dataset.value && selectedCardL2.dataset.type !== clickedCard.dataset.type) { document.querySelectorAll(`#${currentTabNameL2.toLowerCase()}-grid .card-l2[data-value='${clickedCard.dataset.value}']`).forEach(c => { c.classList.add('matched'); c.classList.remove('selected'); }); matchedPairsL2++; updateProgressBar(progressBarL2, matchedPairsL2, totalPairsL2); if (matchedPairsL2 === totalPairsL2) { checkTabCompletion(currentTabNameL2); } selectedCardL2 = null; lockBoardL2 = false; } else { selectedCardL2.classList.add('wrong'); clickedCard.classList.add('wrong'); setTimeout(() => { selectedCardL2.classList.remove('selected', 'wrong'); clickedCard.classList.remove('selected', 'wrong'); selectedCardL2 = null; lockBoardL2 = false; }, 800); } }
+        function checkTabCompletion(tabName) { if (level2Completion[tabName]) return; level2Completion[tabName] = true; const completedCount = Object.values(level2Completion).filter(Boolean).length; completionStatusL2.textContent = `Completado: ${completedCount} de 3`; if (completedCount === 3) { nextLevel2Btn.disabled = false; completionStatusL2.style.color = 'var(--glow-green)'; } }
+        function switchTab(tabName, buttonElement) { document.querySelectorAll('.tab-content').forEach(tab => tab.style.display = 'none'); document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active')); document.getElementById(tabName).style.display = 'block'; buttonElement.classList.add('active'); currentTabNameL2 = tabName; initLevel2(tabName); }
+
+        // --- LÓGICA DEL NIVEL 3 ---
+        const level3Data = [ { student: 'DoHyun 🧑‍💻', emoji1: '🤝', emoji2: '🦵', answer: 'Fútbol' }, { student: 'Olivia 👩‍🦰', emoji1: '🧍', emoji2: '🌊', answer: 'Natación' }, { student: 'Jacob 🧑‍🦱', emoji1: '🤔', emoji2: '🏀', answer: 'Baloncesto' }, { student: 'Evelyn 👱‍♀️', emoji1: '💨', emoji2: '🎾', answer: 'Tenis' }, { student: 'Boyu 🧑‍🚀', emoji1: '🔥', emoji2: '💪', answer: 'Boxeo' }, { student: 'Avery 👩‍🎨', emoji1: '🧠', emoji2: '🚴', answer: 'Ciclismo' }, { student: 'Inah 👩‍🔬', emoji1: '🎯', emoji2: '⚾', answer: 'Béisbol' } ];
+        const patternContainer = document.getElementById('pattern-analysis-container'), verifyPatternsBtn = document.getElementById('verify-patterns-btn'), nextLevel3Btn = document.getElementById('next-level-btn-l3'), progressBarL3 = document.getElementById('progress-bar-l3');
+        function initLevel3() { patternContainer.innerHTML = ''; nextLevel3Btn.style.display = 'none'; verifyPatternsBtn.style.display = 'inline-block'; updateProgressBar(progressBarL3, 0, level3Data.length); const sportOptions = level1Data.map(sport => `<option value="${sport.name}">${sport.name}</option>`).sort(() => 0.5 - Math.random()).join(''); level3Data.forEach((pattern, index) => { const row = document.createElement('div'); row.className = 'pattern-row'; row.innerHTML = `<div class="student-name">${pattern.student}</div><div class="equation">${pattern.emoji1} + ${pattern.emoji2} =</div><div><select class="pattern-select" id="select-${index}" data-answer="${pattern.answer}"><option value="">Elige un deporte</option>${sportOptions}</select></div>`; patternContainer.appendChild(row); }); }
+        verifyPatternsBtn.addEventListener('click', () => { let correctCount = 0; level3Data.forEach((_, index) => { const select = document.getElementById(`select-${index}`); select.classList.remove('correct', 'incorrect'); if (select.value === select.dataset.answer) { select.classList.add('correct'); correctCount++; } else if (select.value !== "") { select.classList.add('incorrect'); } }); updateProgressBar(progressBarL3, correctCount, level3Data.length); if (correctCount === level3Data.length) { verifyPatternsBtn.style.display = 'none'; nextLevel3Btn.style.display = 'inline-block'; } });
+
+        // --- LÓGICA DEL NIVEL 4 ---
+        const level4Data = [ `Para ganar en ajedrez, necesitas una <input type="text" class="simulation-input" data-answer="mente"> <span class="emoji-clue">🧠</span> aguda.`, `En boxeo, la fuerza de los <input type="text" class="simulation-input" data-answer="brazos"> <span class="emoji-clue">💪</span> y la flexibilidad de las <input type="text" class="simulation-input" data-answer="articulaciones"> <span class="emoji-clue">🔗</span> son cruciales.`, `El ejercicio acelera el <input type="text" class="simulation-input" data-answer="corazón"> <span class="emoji-clue">❤️</span> para que la <input type="text" class="simulation-input" data-answer="sangre"> <span class="emoji-clue">🩸</span> fluya por todo el <input type="text" class="simulation-input" data-answer="cuerpo"> <span class="emoji-clue">🧍</span>.`, `Una buena <input type="text" class="simulation-input" data-answer="respiración"> <span class="emoji-clue">😮‍💨</span> oxigena los <input type="text" class="simulation-input" data-answer="pulmones"> <span class="emoji-clue">🫁</span> y calma los <input type="text" class="simulation-input" data-answer="nervios"> <span class="emoji-clue">⚡️</span>.`, `En el fútbol se usan principalmente las <input type="text" class="simulation-input" data-answer="piernas"> <span class="emoji-clue">🦵</span> para correr y patear.` ];
+        const simulationContainer = document.getElementById('simulation-container'), verifySimBtn = document.getElementById('verify-simulation-btn'), completeMissionBtn = document.getElementById('complete-mission-btn'), progressBarL4 = document.getElementById('progress-bar-l4');
+        function initLevel4() { simulationContainer.innerHTML = ''; completeMissionBtn.style.display = 'none'; verifySimBtn.style.display = 'inline-block'; let totalBlanks = 0; level4Data.forEach(sentence => { const row = document.createElement('div'); row.className = 'simulation-row'; row.innerHTML = sentence; simulationContainer.appendChild(row); totalBlanks += row.querySelectorAll('.simulation-input').length; }); updateProgressBar(progressBarL4, 0, totalBlanks); }
+        verifySimBtn.addEventListener('click', () => { const inputs = simulationContainer.querySelectorAll('.simulation-input'); let correctCount = 0; inputs.forEach(input => { input.classList.remove('correct', 'incorrect'); const cleanAnswer = input.dataset.answer.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); const cleanInput = input.value.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); if (cleanInput === cleanAnswer) { input.classList.add('correct'); correctCount++; } else if (input.value.trim() !== "") { input.classList.add('incorrect'); } }); updateProgressBar(progressBarL4, correctCount, inputs.length); if (correctCount === inputs.length) { verifySimBtn.style.display = 'none'; completeMissionBtn.style.display = 'inline-block'; } });
+
+        // --- LÓGICA DE LA GUÍA DE ESTUDIO ---
+        function buildStudyGuide() {
+            const guideSports = document.getElementById('guide-sports');
+            const guideBody = document.getElementById('guide-body');
+            const guideFeatures = document.getElementById('guide-features');
+            const guideEquipment = document.getElementById('guide-equipment');
+            
+            guideSports.innerHTML = level1Data.map(item => `<li><span class="guide-emoji">${item.emoji}</span> ${item.name}</li>`).join('');
+            guideBody.innerHTML = level2Data.Cuerpo.map(item => `<li><span class="guide-emoji">${item.emoji}</span> ${item.word}</li>`).join('');
+            guideFeatures.innerHTML = level2Data.Caracteristicas.map(item => `<li><span class="guide-emoji">${item.emoji}</span> ${item.word}</li>`).join('');
+            guideEquipment.innerHTML = level2Data.Equipamiento.map(item => `<li><span class="guide-emoji">${item.emoji}</span> ${item.word}</li>`).join('');
+        }
+
+        // --- FUNCIÓN GENÉRICA PARA ACTUALIZAR BARRAS DE PROGRESO ---
+        function updateProgressBar(barElement, current, total) { const percentage = total > 0 ? (current / total) * 100 : 0; barElement.style.width = `${percentage}%`; }
+    </script>
+</body>
+</html>
